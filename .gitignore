@@ -1,0 +1,12 @@
+node_modules/
+.env
+data/*
+!data/logs/.gitkeep
+!data/sessions/.gitkeep
+uploads/*
+!uploads/photos/.gitkeep
+backups/
+*.log
+*.zip
+*.bak
+.DS_Store

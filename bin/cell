@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# bin/cell — Entrypoint CLI & TUI Dashboard Server
+# Self-locating: mendeteksi lokasi dari ${BASH_SOURCE[0]}
+# ==============================================================================
+
+set -u
+
+# --- Self-locating ---
+_resolve_source() {
+  local src="${BASH_SOURCE[0]}"
+  while [[ -L "$src" ]]; do
+    local dir
+    dir="$(cd -P "$(dirname "$src")" >/dev/null 2>&1 && pwd)"
+    src="$(readlink "$src")"
+    [[ "$src" != /* ]] && src="$dir/$src"
+  done
+  cd -P "$(dirname "$src")" >/dev/null 2>&1 && pwd
+}
+
+CELL_BIN_DIR="$(_resolve_source)"
+CELL_ROOT="$(cd "$CELL_BIN_DIR/.." >/dev/null 2>&1 && pwd)"
+
+CELL_CONF="${CELL_ROOT}/config/cell.conf"
+CELL_ENV="${CELL_ROOT}/.env"
+CELL_LIB_DIR="${CELL_ROOT}/lib/cell"
+
+# --- Helper baca variabel dari .env secara aman (tanpa source) ---
+_read_env_var() {
+  local key="$1"
+  [[ -f "$CELL_ENV" ]] || return 0
+  grep -E "^${key}=" "$CELL_ENV" 2>/dev/null | tail -n1 | cut -d= -f2- | tr -d '\r' | sed -e "s/^['\"]//" -e "s/['\"]\$//"
+}
+
+# --- Buat config/cell.conf placeholder jika belum ada ---
+if [[ ! -f "$CELL_CONF" ]]; then
+  mkdir -p "$(dirname "$CELL_CONF")"
+  cat > "$CELL_CONF" <<CONF
+# cell.conf — Konfigurasi cell dashboard server
+SSH_HOST="127.0.0.1"
+SSH_PORTS=(8022 22)
+ROUTER_HOST="127.0.0.1"
+ROUTER_PORT=""
+PING_DEFAULT_HOST="1.1.1.1"
+LOG_DIR="\${CELL_ROOT}/data/logs"
+LOG_DEFAULT_LINES=30
+SERVICES=(
+  "Cella Web Panel:server.js"
+  "SSH Daemon:sshd"
+  "Cloudflare Tunnel:cloudflared"
+)
+CONF
+fi
+
+# --- Load konfigurasi ---
+# shellcheck source=/dev/null
+source "$CELL_CONF"
+
+# Override opsional dari .env jika tersedia
+_env_ssh_port="$(_read_env_var SSH_PORT)"
+if [[ -n "$_env_ssh_port" ]]; then
+  # Pastikan port dari .env ada di daftar pengecekan
+  if [[ ! " ${SSH_PORTS[*]} " =~ " ${_env_ssh_port} " ]]; then
+    SSH_PORTS=("$_env_ssh_port" "${SSH_PORTS[@]}")
+  fi
+fi
+
+# Port panel & nama proses PM2 (bisa diubah lewat .env / cell.conf)
+_env_port="$(_read_env_var PORT)"
+CELL_PORT="${_env_port:-8080}"
+CELL_PM2_NAME="${CELL_PM2_NAME:-cella}"
+
+# --- Load library ---
+for _lib in checks.sh commands.sh tui.sh; do
+  if [[ ! -f "${CELL_LIB_DIR}/${_lib}" ]]; then
+    echo "[cell] Error: library tidak ditemukan: ${CELL_LIB_DIR}/${_lib}" >&2
+    exit 1
+  fi
+  # shellcheck source=/dev/null
+  source "${CELL_LIB_DIR}/${_lib}"
+done
+
+# --- Entrypoint routing ---
+main() {
+  local subcmd="${1:-}"
+
+  if [[ -n "$subcmd" ]]; then
+    shift
+    case "$subcmd" in
+      status)        cmd_status "$@" ;;
+      ssh)           cmd_ssh "$@" ;;
+      router)        cmd_router "$@" ;;
+      services)      cmd_services "$@" ;;
+      log)           cmd_log "$@" ;;
+      logs)          cmd_logs "$@" ;;
+      ping)          cmd_ping "$@" ;;
+      uptime)        cmd_uptime "$@" ;;
+      update)        cmd_update "$@" ;;
+      restart)       cmd_restart "$@" ;;
+      stop)          cmd_stop "$@" ;;
+      report)        cmd_report "$@" ;;
+      help|-h|--help) cmd_help ;;
+      *)
+        echo "[cell] Subcommand tidak dikenal: $subcmd" >&2
+        echo ""
+        cmd_help
+        exit 1
+        ;;
+    esac
+    exit 0
+  fi
+
+  # Tanpa argumen: cek apakah TTY
+  if [[ ! -t 0 || ! -t 1 ]]; then
+    cmd_help
+    exit 0
+  fi
+
+  # Jalankan TUI interaktif
+  cell_tui_run
+}
+
+main "$@"
