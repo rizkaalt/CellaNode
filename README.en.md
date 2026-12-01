@@ -55,7 +55,24 @@ in the phone browser. There is no default password: you choose it on first run.
 - **Apps**: app shortcuts and a 9router installer
 - **Free tunnel**: public access through Try Cloudflare, no account or domain needed
 - **Themes**, wallpaper and profile photo
-- **`cell` command**: terminal TUI dashboard
+- **`cella` command**: terminal TUI dashboard (see below)
+
+## Terminal TUI
+
+Type `cella` in Termux to open the interactive dashboard (arrow keys and Enter). `install.sh` sets it up
+automatically, including an alias in `~/.bashrc`.
+
+<div align="center">
+  <img src="https://raw.githubusercontent.com/calisadb/database-uploader/main/uploads/2026/12/c6c9721d42cf.jpg" width="300" alt="cella TUI" />
+</div>
+
+```bash
+cella                # interactive TUI
+cella status         # system and service status
+cella logs           # live PM2 logs
+cella restart        # restart the server
+cella help           # all commands
+```
 
 ## Without root
 
@@ -77,6 +94,7 @@ Daily use:
 cd ~/CellaNode
 ./start.sh            # start or restart
 ./start.sh --reset    # change admin username and password
+cella                 # open the TUI
 pm2 logs cella        # view logs
 ```
 

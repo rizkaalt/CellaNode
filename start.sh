@@ -26,6 +26,8 @@ if [ ! -d node_modules ] || ! node -e "require('bcryptjs')" >/dev/null 2>&1; the
   yarn install --production --non-interactive
 fi
 
+chmod +x install.sh bin/* scripts/*.sh 2>/dev/null || true
+
 # ---------- session secret (otomatis) ----------
 mkdir -p data/logs data/sessions uploads/photos
 if [ ! -s "$SECRET_FILE" ]; then

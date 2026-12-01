@@ -266,7 +266,7 @@ cmd_restart() {
   printf " Menjalankan: pm2 restart %s\n\n" "${CELL_PM2_NAME:-cella}"
   cell_pm2 restart "${CELL_PM2_NAME:-cella}" 2>&1
   cell_hr
-  printf " Server sedang di-restart. Cek status dengan 'cell status'.\n"
+  printf " Server sedang di-restart. Cek status dengan 'cella status'.\n"
   cell_hr
 }
 
@@ -278,7 +278,7 @@ cmd_stop() {
   printf " Menjalankan: pm2 stop %s\n\n" "${CELL_PM2_NAME:-cella}"
   cell_pm2 stop "${CELL_PM2_NAME:-cella}" 2>&1
   cell_hr
-  printf " Server dihentikan. Jalankan 'cell restart' untuk menghidupkan kembali.\n"
+  printf " Server dihentikan. Jalankan 'cella restart' untuk menghidupkan kembali.\n"
   cell_hr
 }
 
@@ -348,23 +348,23 @@ cmd_report() {
 cmd_help() {
   cat <<'EOF'
 Penggunaan:
-  cell                      TUI interaktif (Arrow key + Enter)
-  cell <subcommand> [args]  Jalankan langsung tanpa TUI
+  cella                      TUI interaktif (Arrow key + Enter)
+  cella <subcommand> [args]  Jalankan langsung tanpa TUI
 
 Subcommand:
-  cell status               Status sistem + layanan (web panel, SSH, PM2)
-  cell ssh                  Cek port SSH 8022 & 22
-  cell router               Cek 9Router (opsional, lihat config/cell.conf)
-  cell services             Status semua service yang dipantau
-  cell log [file] [n]       Pilih file log & tail N baris
-  cell logs [app]           Live log PM2 (default: cella)
-  cell ping [host]          Ping test ke host/IP
-  cell uptime               Uptime sistem & waktu sekarang
-  cell update               pkg update + pkg upgrade
-  cell restart              Restart server via pm2 (app: cella)
-  cell stop                 Stop server via pm2 (app: cella)
-  cell report               Ekspor diagnosa (zip) ke folder Download
-  cell help                 Tampilkan panduan ini
+  cella status               Status sistem + layanan (web panel, SSH, PM2)
+  cella ssh                  Cek port SSH 8022 & 22
+  cella router               Cek 9Router (opsional, lihat config/cell.conf)
+  cella services             Status semua service yang dipantau
+  cella log [file] [n]       Pilih file log & tail N baris
+  cella logs [app]           Live log PM2 (default: cella)
+  cella ping [host]          Ping test ke host/IP
+  cella uptime               Uptime sistem & waktu sekarang
+  cella update               pkg update + pkg upgrade
+  cella restart              Restart server via pm2 (app: cella)
+  cella stop                 Stop server via pm2 (app: cella)
+  cella report               Ekspor diagnosa (zip) ke folder Download
+  cella help                 Tampilkan panduan ini
 
 Navigasi TUI:
   [Up / Down]   Pindah pilihan

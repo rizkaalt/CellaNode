@@ -181,7 +181,7 @@ cell_tui_run() {
           9)  cmd_restart  ;;
           10) cmd_stop     ;;
           11) cmd_report   ;;
-          12) printf "Keluar dari cell.\n"; break ;;
+          12) printf "Keluar dari cella.\n"; break ;;
         esac
 
         printf "\nTekan [Enter] untuk kembali ke menu..."
@@ -195,7 +195,7 @@ cell_tui_run() {
       QUIT|ESC)
         stty sane 2>/dev/null || true
         printf '\e[?25h\e[0m\n'
-        printf "Keluar dari cell.\n"
+        printf "Keluar dari cella.\n"
         break
         ;;
     esac

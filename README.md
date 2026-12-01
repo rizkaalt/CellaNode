@@ -76,7 +76,24 @@ Di akhir instalasi kamu akan diminta membuat **username dan password admin**, la
 - **SSH**: menjaga `sshd` Termux tetap hidup.
 - **Free tunnel**: akses publik gratis lewat Try Cloudflare, tanpa akun dan tanpa domain.
 - **Tema**: tema, wallpaper, dan foto profil sendiri.
-- **Perintah `cell`**: dashboard TUI di terminal.
+- **Perintah `cella`**: dashboard TUI di terminal (lihat bawah).
+
+## TUI di terminal
+
+Ketik `cella` di Termux untuk membuka dashboard interaktif (navigasi panah dan Enter). Perintah ini dipasang
+otomatis oleh `install.sh`, lengkap dengan alias di `~/.bashrc`.
+
+<div align="center">
+  <img src="https://raw.githubusercontent.com/calisadb/database-uploader/main/uploads/2026/12/c6c9721d42cf.jpg" width="300" alt="TUI cella" />
+</div>
+
+```bash
+cella                # TUI interaktif
+cella status         # status sistem dan layanan
+cella logs           # log PM2 langsung
+cella restart        # restart server
+cella help           # semua perintah
+```
 
 ## Tanpa root, ada batasnya
 
@@ -144,6 +161,7 @@ Perintah sehari-hari:
 cd ~/CellaNode
 ./start.sh            # jalankan atau restart
 ./start.sh --reset    # ganti username dan password admin
+cella                 # buka TUI
 pm2 logs cella        # lihat log
 ```
 

@@ -35,11 +35,18 @@ npm install -g yarn pm2
 info "Pasang modul project dengan yarn"
 yarn install --production --non-interactive
 
-chmod +x start.sh bin/cell scripts/*.sh 2>/dev/null || true
+chmod +x start.sh bin/* scripts/*.sh 2>/dev/null || true
 
-# Perintah 'cell' (TUI di terminal)
+# Perintah 'cella' (TUI di terminal): symlink supaya langsung bisa dipakai, alias di ~/.bashrc sebagai cadangan
+CELLA_BIN="$PWD/bin/cell"
 if [ -n "$PREFIX" ] && [ -d "$PREFIX/bin" ]; then
-  ln -sf "$PWD/bin/cell" "$PREFIX/bin/cell" || true
+  [ -L "$PREFIX/bin/cell" ] && rm -f "$PREFIX/bin/cell"
+  ln -sf "$CELLA_BIN" "$PREFIX/bin/cella" || true
+fi
+BASHRC="$HOME/.bashrc"
+touch "$BASHRC"
+if ! grep -q '# CellaNode' "$BASHRC" 2>/dev/null; then
+  printf "\n# CellaNode\nalias cella='%s'\n" "$CELLA_BIN" >> "$BASHRC"
 fi
 
 # Izin storage untuk galeri media dan File Manager (muncul dialog izin sekali saja)
@@ -50,6 +57,7 @@ if command -v termux-setup-storage >/dev/null 2>&1 && [ ! -d "$HOME/storage" ]; 
 fi
 
 info "Instalasi selesai, menjalankan Cella"
+echo "Perintah terminal: ketik  cella  untuk membuka TUI."
 echo "Catatan: pasang aplikasi Termux:API (sumber sama dengan Termux) supaya baterai dan notifikasi terbaca."
 echo
 exec ./start.sh
