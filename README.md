@@ -178,6 +178,6 @@ Pengaturan lain (port, folder media, tunnel otomatis, dan seterusnya) ada di
 
 <div align="center">
 
-Dibuat oleh [rizkaalt](https://github.com/rizkaalt) · Lisensi MIT
+Dibuat oleh [rizkaalt](https://github.com/rizkaalt) 
 
 </div>
